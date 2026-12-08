@@ -15,7 +15,7 @@
         <ImageBrush x:Key="Shitbrush" ImageSource="Installing.gif" Stretch="Uniform" AlignmentX="Right" />
     </Window.Resources>
     <Canvas Height="451" VerticalAlignment="Top" Margin="0,0,0,0">
-        <DockPanel Canvas.Left="00" Width="710" Height="441">
+        <DockPanel Canvas.Left="00" Width="710" Height="441" Panel.ZIndex="1">
             <Grid DockPanel.Dock="Bottom" Margin="5">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -43,7 +43,7 @@
                 </CheckBox>
                 <StackPanel Orientation="Horizontal" Margin="0,5,0,5">
                     <Label VerticalAlignment="Center" Content="Upscale filter:"/>
-                    <ComboBox VerticalAlignment="Center" SelectedValue="{Binding UpscaleFilter}" ItemsSource="{Binding UpscaleFilterTypes}" ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="20000" MinWidth="190">
+                    <ComboBox VerticalAlignment="Center" SelectedValue="{Binding UpscaleFilter}" ItemsSource="{Binding UpscaleFilterTypes}" ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="20000" MinWidth="205">
                         <ComboBox.ToolTip>
                             <ToolTip MaxWidth="380"><TextBlock TextWrapping="Wrap">How the game image is scaled up when the render resolution is smaller than the window or screen.&#10;Linear: smooth but soft.&#10;Nearest neighbor: sharp pixels, but blocky.&#10;Lanczos: sharper than Linear. When downscaling, Linear is used.</TextBlock></ToolTip>
                         </ComboBox.ToolTip>
