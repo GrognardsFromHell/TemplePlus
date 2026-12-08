@@ -35,7 +35,7 @@
                 <CheckBox VerticalAlignment="Center" Content="Disable Automatic Updates" IsChecked="{Binding DisableAutomaticUpdates}" Margin="0,5,0,5" />
                 <CheckBox VerticalAlignment="Center" Content="Anti Aliasing" IsChecked="{Binding AntiAliasing}" Margin="0,5,0,5" ToolTip="You may have to disable this if you have an integrated GPU." />
                 <CheckBox VerticalAlignment="Center" Content="VSync" IsChecked="{Binding VSync}" Margin="0,5,0,5" /> 
-                <CheckBox VerticalAlignment="Center" Content="DPI Aware (sharp window on scaled displays)" IsChecked="{Binding DpiAware}" Margin="0,5,0,5" ToolTip="Stops Windows from stretching the game window when display scaling is above 100% (e.g. 125%), which makes it blurry and larger than the configured size. Turn off to restore the old behavior. Takes effect on next launch."/>
+                <CheckBox VerticalAlignment="Center" Content="DPI Aware" IsChecked="{Binding DpiAware}" Margin="0,5,0,5" ToolTip="Stops Windows from stretching the game window when display scaling is above 100% (e.g. 125%), which makes it blurry and larger than the configured size. Turn off to restore the old behavior. Takes effect on next launch."/>
                 <StackPanel Orientation="Horizontal" Margin="0,5,0,5">
                     <Label VerticalAlignment="Center" Content="Upscale filter:"/>
                     <ComboBox VerticalAlignment="Center" SelectedValue="{Binding UpscaleFilter}" ItemsSource="{Binding UpscaleFilterTypes}" ToolTip="How the game image is scaled up when the render resolution is smaller than the window/screen. Linear is smooth, Point is blocky, Lanczos is sharper than Linear (when downscaling, Linear is used)."/>
