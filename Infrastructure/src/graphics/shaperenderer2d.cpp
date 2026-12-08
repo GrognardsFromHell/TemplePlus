@@ -30,6 +30,7 @@ struct ShapeRenderer2d::Impl {
 	Material texturedMaterial;
 	Material texturedWithoutBlendingMaterial;
 	Material texturedWithMaskMaterial;
+	std::unique_ptr<Material> texturedLanczosMaterial; // created on first use
 	SamplerStatePtr samplerWrapState;
 	SamplerStatePtr samplerClampPointState;
 	SamplerStatePtr samplerClampState;
@@ -217,7 +218,13 @@ void ShapeRenderer2d::DrawRectangle(gsl::span<Vertex2d, 4> corners,
 		mImpl->device.SetTexture(0, *texture);
 		mImpl->device.SetTexture(1, *mask);
 	} else if (texture) {
-		if (blending) {
+		if (samplerType == SamplerType2d::LANCZOS) {
+			if (!mImpl->texturedLanczosMaterial) {
+				mImpl->texturedLanczosMaterial = std::make_unique<Material>(
+					Impl::CreateMaterial(mImpl->device, "lanczos_ps"));
+			}
+			mImpl->device.SetMaterial(*mImpl->texturedLanczosMaterial);
+		} else if (blending) {
 			mImpl->device.SetMaterial(mImpl->texturedMaterial);
 		} else {
 			mImpl->device.SetMaterial(mImpl->texturedWithoutBlendingMaterial);
@@ -245,6 +252,7 @@ void ShapeRenderer2d::DrawRectangle(gsl::span<Vertex2d, 4> corners,
 		case SamplerType2d::CLAMP:
 			return *mImpl->samplerClampState;
 		case SamplerType2d::POINT:
+		case SamplerType2d::LANCZOS: // shader uses Load(), sampler is unused
 			return *mImpl->samplerClampPointState;
 		case SamplerType2d::WRAP:
 			return *mImpl->samplerWrapState;

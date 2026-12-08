@@ -290,6 +290,7 @@ static ConfigSetting configSettings[] = {
 	CONF_BOOL(newAnimSystem),
 	CONF_BOOL(clothSimGuards),
 	CONF_BOOL(upscaleLinearFiltering),
+	CONF_STRING(upscaleFilter),
 	CONF_BOOL(dpiAware),
 	CONF_BOOL(disableChooseRandomSpell_RegardInvulnerableStatus),
 	CONF_BOOL(wildShapeUsableItems),

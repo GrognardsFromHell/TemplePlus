@@ -75,6 +75,7 @@ struct TemplePlusConfig
 	int renderWidth = 800; // will set to window size on first run
 	int renderHeight = 600;
 	bool upscaleLinearFiltering = true;
+	std::string upscaleFilter; // "linear", "point" or "lanczos"; if set, overrides upscaleLinearFiltering
 	bool dpiAware = true; // Opt out of Windows bitmap-stretching the window on scaled (>100% DPI) displays
 	bool enlargeDialogFonts = false;
 	std::wstring toeeDir;
