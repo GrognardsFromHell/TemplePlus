@@ -37,6 +37,9 @@ namespace TemplePlusConfig
         public static readonly DependencyProperty DpiAwareProperty = DependencyProperty.Register(
             "DpiAware", typeof(bool), typeof(IniViewModel), new PropertyMetadata(true));
 
+        public static readonly DependencyProperty UpscaleFilterProperty = DependencyProperty.Register(
+            "UpscaleFilter", typeof(UpscaleFilterType), typeof(IniViewModel), new PropertyMetadata(UpscaleFilterType.Linear));
+
         public static readonly DependencyProperty SoftShadowsProperty = DependencyProperty.Register(
             "SoftShadows", typeof (bool), typeof (IniViewModel), new PropertyMetadata(default(bool)));
 
@@ -168,6 +171,9 @@ namespace TemplePlusConfig
 
         public IEnumerable<FogOfWarType> FogOfWarTypes => Enum.GetValues(typeof(FogOfWarType))
            .Cast<FogOfWarType>();
+        public IEnumerable<UpscaleFilterType> UpscaleFilterTypes => Enum.GetValues(typeof(UpscaleFilterType))
+           .Cast<UpscaleFilterType>();
+
         public IEnumerable<NumberOfPcsType> NumberOfPcsTypes => Enum.GetValues(typeof(NumberOfPcsType))
            .Cast<NumberOfPcsType>();
 
@@ -251,6 +257,12 @@ namespace TemplePlusConfig
         {
             get { return (bool)GetValue(DpiAwareProperty); }
             set { SetValue(DpiAwareProperty, value); }
+        }
+
+        public UpscaleFilterType UpscaleFilter
+        {
+            get { return (UpscaleFilterType)GetValue(UpscaleFilterProperty); }
+            set { SetValue(UpscaleFilterProperty, value); }
         }
 
         public bool SoftShadows
@@ -644,6 +656,24 @@ namespace TemplePlusConfig
             AntiAliasing = tpData["antialiasing"] == "true";
             VSync = tpData["vsync"] == "true";
             DpiAware = tpData["dpiAware"] != "false"; // on by default
+
+            // upscaleFilter overrides the legacy upscaleLinearFiltering flag when present
+            switch ((tpData["upscaleFilter"] ?? "").ToLowerInvariant())
+            {
+                case "lanczos":
+                    UpscaleFilter = UpscaleFilterType.Lanczos;
+                    break;
+                case "point":
+                    UpscaleFilter = UpscaleFilterType.Point;
+                    break;
+                case "linear":
+                    UpscaleFilter = UpscaleFilterType.Linear;
+                    break;
+                default:
+                    UpscaleFilter = tpData["upscaleLinearFiltering"] == "false"
+                        ? UpscaleFilterType.Point : UpscaleFilterType.Linear;
+                    break;
+            }
             WindowedMode = tpData["windowed"] == "true";
             WindowedLockCursor = tpData["windowedLockCursor"] == "true";
             DungeonMaster = tpData["dungeonMaster"] == "true";
@@ -860,6 +890,7 @@ namespace TemplePlusConfig
             tpData["antialiasing"] = AntiAliasing? "true" : "false";
             tpData["vsync"] = VSync ? "true" : "false";
             tpData["dpiAware"] = DpiAware ? "true" : "false";
+            tpData["upscaleFilter"] = UpscaleFilter.ToString().ToLowerInvariant();
             tpData["softShadows"] = SoftShadows ? "true" : "false";
             tpData["windowedLockCursor"] = WindowedLockCursor ? "true" : "false";
             tpData["dungeonMaster"] = DungeonMaster ? "true" : "false";
@@ -950,6 +981,13 @@ namespace TemplePlusConfig
         Average,
         ThreeFourth,
 		Max
+    }
+
+    public enum UpscaleFilterType
+    {
+        Linear,
+        Point,
+        Lanczos
     }
 
     public enum FogOfWarType
