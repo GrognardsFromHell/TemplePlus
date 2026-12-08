@@ -75,6 +75,7 @@ struct TemplePlusConfig
 	int renderWidth = 800; // will set to window size on first run
 	int renderHeight = 600;
 	bool upscaleLinearFiltering = true;
+	bool dpiAware = true; // Opt out of Windows bitmap-stretching the window on scaled (>100% DPI) displays
 	bool enlargeDialogFonts = false;
 	std::wstring toeeDir;
 	int sectorCacheSize = 128; // Default is now 128 (ToEE was 16)

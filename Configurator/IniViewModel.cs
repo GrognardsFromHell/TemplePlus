@@ -34,6 +34,9 @@ namespace TemplePlusConfig
         public static readonly DependencyProperty VSyncProperty = DependencyProperty.Register(
             "VSync", typeof(bool), typeof(IniViewModel), new PropertyMetadata(default(bool)));
 
+        public static readonly DependencyProperty DpiAwareProperty = DependencyProperty.Register(
+            "DpiAware", typeof(bool), typeof(IniViewModel), new PropertyMetadata(true));
+
         public static readonly DependencyProperty SoftShadowsProperty = DependencyProperty.Register(
             "SoftShadows", typeof (bool), typeof (IniViewModel), new PropertyMetadata(default(bool)));
 
@@ -242,6 +245,12 @@ namespace TemplePlusConfig
         {
             get { return (bool)GetValue(VSyncProperty); }
             set { SetValue(VSyncProperty, value); }
+        }
+
+        public bool DpiAware
+        {
+            get { return (bool)GetValue(DpiAwareProperty); }
+            set { SetValue(DpiAwareProperty, value); }
         }
 
         public bool SoftShadows
@@ -634,6 +643,7 @@ namespace TemplePlusConfig
             SoftShadows = tpData["softShadows"] == "true";
             AntiAliasing = tpData["antialiasing"] == "true";
             VSync = tpData["vsync"] == "true";
+            DpiAware = tpData["dpiAware"] != "false"; // on by default
             WindowedMode = tpData["windowed"] == "true";
             WindowedLockCursor = tpData["windowedLockCursor"] == "true";
             DungeonMaster = tpData["dungeonMaster"] == "true";
@@ -849,6 +859,7 @@ namespace TemplePlusConfig
             tpData["windowHeight"] = RenderHeight.ToString();
             tpData["antialiasing"] = AntiAliasing? "true" : "false";
             tpData["vsync"] = VSync ? "true" : "false";
+            tpData["dpiAware"] = DpiAware ? "true" : "false";
             tpData["softShadows"] = SoftShadows ? "true" : "false";
             tpData["windowedLockCursor"] = WindowedLockCursor ? "true" : "false";
             tpData["dungeonMaster"] = DungeonMaster ? "true" : "false";

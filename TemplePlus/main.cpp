@@ -43,6 +43,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		config.Load();
 		config.Save();
 	}
+
+	// Must happen before any window is created. System DPI awareness stops Windows from bitmap-stretching
+	// the window on displays scaled above 100% (blurry, and the window ends up bigger than configured).
+	if (config.dpiAware) {
+		SetProcessDPIAware();
+	}
 	
 	Breakpad breakpad(GetUserDataFolder(), config.dumpFullMemory);
 	// Append the savegame folder to the crash messages
