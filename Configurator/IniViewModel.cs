@@ -996,4 +996,22 @@ namespace TemplePlusConfig
         Unfogged,
         Always // ensures maps are fogged even despite UNFOGGED flag in the module defs
     }
+
+    /// <summary>Display names for the upscale filter dropdown. The ini value stays the enum name ("point").</summary>
+    public class UpscaleFilterNameConverter : System.Windows.Data.IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+        {
+            if (value is UpscaleFilterType && (UpscaleFilterType)value == UpscaleFilterType.Point)
+            {
+                return "Nearest neighbor (pixelated)";
+            }
+            return value == null ? null : value.ToString();
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+        {
+            throw new NotSupportedException();
+        }
+    }
 }
