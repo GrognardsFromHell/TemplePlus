@@ -11,10 +11,11 @@
         >
     <Window.Resources>
         <fa:DescriptionConverter x:Key="DescriptionConverter"/>
+        <local:UpscaleFilterNameConverter x:Key="UpscaleFilterName"/>
         <ImageBrush x:Key="Shitbrush" ImageSource="Installing.gif" Stretch="Uniform" AlignmentX="Right" />
     </Window.Resources>
     <Canvas Height="451" VerticalAlignment="Top" Margin="0,0,0,0">
-        <DockPanel Canvas.Left="00" Width="710" Height="441">
+        <DockPanel Canvas.Left="00" Width="710" Height="441" Panel.ZIndex="1">
             <Grid DockPanel.Dock="Bottom" Margin="5">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -35,6 +36,24 @@
                 <CheckBox VerticalAlignment="Center" Content="Disable Automatic Updates" IsChecked="{Binding DisableAutomaticUpdates}" Margin="0,5,0,5" />
                 <CheckBox VerticalAlignment="Center" Content="Anti Aliasing" IsChecked="{Binding AntiAliasing}" Margin="0,5,0,5" ToolTip="You may have to disable this if you have an integrated GPU." />
                 <CheckBox VerticalAlignment="Center" Content="VSync" IsChecked="{Binding VSync}" Margin="0,5,0,5" /> 
+                <CheckBox VerticalAlignment="Center" Content="DPI Aware" IsChecked="{Binding DpiAware}" Margin="0,5,0,5" ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="20000">
+                    <CheckBox.ToolTip>
+                        <ToolTip MaxWidth="380"><TextBlock TextWrapping="Wrap">DPI Aware: stops Windows from stretching the game window when display scaling is above 100% (e.g. 125%). That stretching makes it blurry and larger than the configured size. Turn off to restore the old behavior. Takes effect on next launch.</TextBlock></ToolTip>
+                    </CheckBox.ToolTip>
+                </CheckBox>
+                <StackPanel Orientation="Horizontal" Margin="0,5,0,5">
+                    <Label VerticalAlignment="Center" Content="Upscale filter:"/>
+                    <ComboBox VerticalAlignment="Center" SelectedValue="{Binding UpscaleFilter}" ItemsSource="{Binding UpscaleFilterTypes}" ToolTipService.InitialShowDelay="300" ToolTipService.ShowDuration="20000" MinWidth="205">
+                        <ComboBox.ToolTip>
+                            <ToolTip MaxWidth="380"><TextBlock TextWrapping="Wrap">How the game image is scaled up when the render resolution is smaller than the window or screen.&#10;Linear: smooth but soft.&#10;Nearest neighbor: sharp pixels, but blocky.&#10;Lanczos: sharper than Linear. When downscaling, Linear is used.</TextBlock></ToolTip>
+                        </ComboBox.ToolTip>
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Converter={StaticResource UpscaleFilterName}}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
                 <CheckBox VerticalAlignment="Center" Content="Enable Soft Shadows (GPU intensive)" IsChecked="{Binding SoftShadows}" Margin="0,5,0,5" />
                 <CheckBox VerticalAlignment="Center" Content="Lock Cursor to Window" IsChecked="{Binding WindowedLockCursor}" Margin="0,5,0,5" ToolTip="Locks the cursor to the window area when using windowed mode and the window is active."/>
                 <CheckBox VerticalAlignment="Center" Content="Dungeon Master" IsChecked="{Binding DungeonMaster}" Margin="0,5,0,5" ToolTip="Enables the Dungeon Master UI, which allows you to spawn creatures and edit existing ones."/>

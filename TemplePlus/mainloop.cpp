@@ -284,6 +284,18 @@ void GameLoop::RenderFrame() {
 	if (!config.upscaleLinearFiltering) {
 		samplerType = gfx::SamplerType2d::POINT;
 	}
+	// "upscaleFilter" (linear / point / lanczos) overrides the legacy boolean when set
+	if (_stricmp(config.upscaleFilter.c_str(), "linear") == 0) {
+		samplerType = gfx::SamplerType2d::CLAMP;
+	} else if (_stricmp(config.upscaleFilter.c_str(), "point") == 0) {
+		samplerType = gfx::SamplerType2d::POINT;
+	} else if (_stricmp(config.upscaleFilter.c_str(), "lanczos") == 0) {
+		// Lanczos is only used for a real upscale; no scaling needs no filter pass,
+		// and downscaling falls back to bilinear since the kernel would alias
+		bool upscaling = srcRect.width >= gameView->GetWidth() && srcRect.height >= gameView->GetHeight()
+			&& (srcRect.width > gameView->GetWidth() || srcRect.height > gameView->GetHeight());
+		samplerType = upscaling ? gfx::SamplerType2d::LANCZOS : gfx::SamplerType2d::CLAMP;
+	}
 
 	tig->GetShapeRenderer2d().DrawRectangle(
 		(float) srcRect.x, 

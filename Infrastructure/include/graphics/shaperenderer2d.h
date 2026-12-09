@@ -38,7 +38,8 @@ namespace gfx {
 	enum class SamplerType2d {
 		CLAMP,
 		WRAP,
-		POINT
+		POINT,
+		LANCZOS // Lanczos2 resampling (upscaling only); only honored when drawing a single texture
 	};
 
 	class SamplerState;
