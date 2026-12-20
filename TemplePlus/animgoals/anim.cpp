@@ -773,6 +773,18 @@ void AnimSystem::InterruptAll() {
   anim_interrupt_all();
 }
 
+objHndl AnimSystem::GetAnimObjForEvent(const TimeEvent &evt) {
+  auto slotIndex = evt.params[0].int32;
+  if (slotIndex < 0 || slotIndex >= 512) {
+    return objHndl::null;
+  }
+  auto &slot = mSlots[slotIndex];
+  if (slot.id.slotIndex != slotIndex || !slot.IsActive()) {
+    return objHndl::null;
+  }
+  return slot.animObj;
+}
+
 BOOL AnimSystem::ProcessAnimEvent(const TimeEvent *evt) {
 
   if (mAllSlotsUsed) {

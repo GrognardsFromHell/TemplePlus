@@ -201,6 +201,12 @@ public:
 	const AnimGoal* GetGoal(AnimGoalType goalType);
 	int GetSlotUsedCount() const;
 
+	/*
+	  The object animated by the slot that an Anim time event belongs to, or null if that slot is not active.
+	  Same slot lookup as ProcessAnimEvent.
+	*/
+	objHndl GetAnimObjForEvent(const TimeEvent &evt);
+
 	void GoalDestinationRemove(objHndl);
 	void GoalDestinationAdd(objHndl handle, LocAndOffsets loc);
 	void SetRuninfoDeallocCallback(void(__cdecl* cb)());
