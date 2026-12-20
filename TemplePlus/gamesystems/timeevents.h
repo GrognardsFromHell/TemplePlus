@@ -212,6 +212,16 @@ private:
 
 	GameTime mSessionTime;
 private:
+	// Container lid animation while looting (see AdvanceTime): the looted container's Anim events run on
+	// their own clock while the loot window keeps the anim clock stopped for everything else.
+	bool mLootAnimActive = false;
+	objHndl mLootAnimObj = objHndl::null;
+	GameTime mLootAnimStart;
+	GameTime mLootAnimTime;
+	objHndl LootedContainer();
+	void LootAnimEnd(GameTime &animTime);
+	void LootAnimExpire(GameTime &animTime);
+
 	uint32_t mapTickAccumMs = 0;
 	uint32_t mapTickIntervalMs = 1000;
 	bool mapTickEnabled = true;

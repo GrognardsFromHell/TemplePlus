@@ -18,6 +18,7 @@
 #include "graphics/mapterrain.h"
 #include "objfade.h"
 #include "ui/ui_dialog.h"
+#include "ui/ui_char.h"
 #include <tig/tig_timer.h>
 
 /*
@@ -1011,6 +1012,98 @@ bool TimeEventSystem::LoadGame(GameSystemSaveFile* saveFile) {
 	/*auto load = temple::GetPointer<int(GameSystemSaveFile*)>(0x10061f90);
 	return load(saveFile) == 1;*/
 }
+// The container shown in the loot window, if the anim clock is stopped by UI (and not running for a dialog)
+objHndl TimeEventSystem::LootedContainer() {
+	auto &timeAdvanceBlockerCount = temple::GetRef<int>(0x10AA83D8);
+	if (!timeAdvanceBlockerCount || uiSystems->GetDlg().IsActive() || !uiSystems->GetChar().IsLootingActive()) {
+		return objHndl::null;
+	}
+	auto looted = uiSystems->GetChar().GetLootedObject();
+	if (!looted) {
+		return objHndl::null;
+	}
+	auto obj = objSystem->GetObject(looted);
+	if (!obj || obj->type != obj_t_container) {
+		return objHndl::null;
+	}
+	return looted;
+}
+
+// Expire the looted container's due Anim events against its private clock. The anim clock is swapped for the
+// private one while their callbacks run, so whatever they schedule is timed from it too.
+void TimeEventSystem::LootAnimExpire(GameTime &animTime) {
+	auto savedAnimTime = animTime;
+	animTime = mLootAnimTime;
+
+	auto &anims = gameSystems->GetAnim();
+	TimeEventListEntry **head = &temple::GetRef<TimeEventListEntry*[]>(0x10AA73FC)[(int)GameClockType::GameTimeAnims];
+	auto expired = 0;
+	auto link = head;
+	while (*link) {
+		auto node = *link;
+		if (GameTime::Compare(node->evt.time, animTime) > 0) {
+			break;
+		}
+		if (node->evt.system != TimeEventType::Anim || anims.GetAnimObjForEvent(node->evt) != mLootAnimObj) {
+			link = &node->nextEvent; // someone else's event: leave it for when the anim clock runs again
+			continue;
+		}
+
+		*link = node->nextEvent;
+		auto sysSpec = GetTimeEventTypeSpec(node->evt.system);
+		if (node->IsValid(0)) {
+			sysSpec.expiredCallback(&node->evt);
+		}
+		if (sysSpec.removedCallback) {
+			sysSpec.removedCallback(&node->evt);
+		}
+		free(node);
+
+		if (++expired >= 100) {
+			logger->error("TimeEvent::LootAnimExpire: Suspected Infinite Loop Caught");
+			break;
+		}
+		link = head; // a callback can remove events from the list, so start over from its head
+	}
+
+	animTime = savedAnimTime;
+}
+
+// Looting ended: move the container's remaining Anim events back onto the anim clock, by the time its
+// private clock ran ahead, so they don't wait that long before continuing.
+void TimeEventSystem::LootAnimEnd(GameTime &animTime) {
+	mLootAnimActive = false;
+	auto offset = mLootAnimTime - mLootAnimStart;
+	auto obj = mLootAnimObj;
+	mLootAnimObj = objHndl::null;
+	if (offset.ToMs() <= 0 || !obj) {
+		return;
+	}
+
+	auto &anims = gameSystems->GetAnim();
+	std::vector<TimeEventListEntry*> moved;
+	TimeEventListEntry **link = &temple::GetRef<TimeEventListEntry*[]>(0x10AA73FC)[(int)GameClockType::GameTimeAnims];
+	while (*link) {
+		auto node = *link;
+		if (node->evt.system == TimeEventType::Anim && anims.GetAnimObjForEvent(node->evt) == obj) {
+			*link = node->nextEvent;
+			moved.push_back(node);
+		}
+		else {
+			link = &node->nextEvent;
+		}
+	}
+	for (auto node : moved) {
+		auto t = node->evt.time - offset;
+		if (GameTime::Compare(t, animTime) < 0) {
+			t = animTime;
+		}
+		node->evt.time = t;
+		node->nextEvent = nullptr;
+		TimeEventListEntryAdd(node);
+	}
+}
+
 void TimeEventSystem::AdvanceTime(uint32_t newTimeMs) {
 	//auto advanceTime = temple::GetPointer<void(uint32_t)>(0x100620c0);
 
@@ -1088,6 +1181,24 @@ void TimeEventSystem::AdvanceTime(uint32_t newTimeMs) {
 	// expire events whose time has come (executing their expired callback)
 
 	
+	// The loot window stops the anim clock (it raises timeAdvanceBlockerCount), which also froze the "open"
+	// animation that UiOpenContainer pushes on the container. While a container is looted, its own Anim events
+	// run on a private clock that follows real time; everything else on the anim clock (critters, PCs, lights,
+	// fades, map_tick) stays stopped.
+	auto lootAnimObj = LootedContainer();
+	if (mLootAnimActive && mLootAnimObj != lootAnimObj) {
+		LootAnimEnd(animTime);
+	}
+	if (lootAnimObj) {
+		if (!mLootAnimActive) {
+			mLootAnimActive = true;
+			mLootAnimObj = lootAnimObj;
+			mLootAnimStart = animTime;
+			mLootAnimTime = animTime;
+		}
+		mLootAnimTime += GameTime(0, timeDeltaMs);
+	}
+
 	TimeEventListEntry lastValid;
 	expiredCount = 0;
 	for (auto clockType = 0; clockType < (int)GameClockType::ClockTypeCount; clockType++) {
@@ -1146,6 +1257,10 @@ void TimeEventSystem::AdvanceTime(uint32_t newTimeMs) {
 	}
 	/*if (expiredCount)
 		logger->debug("Expired {} events", expiredCount);*/
+
+	if (lootAnimObj) {
+		LootAnimExpire(animTime);
+	}
 
 
 	// unmark isInAdvanceTime
